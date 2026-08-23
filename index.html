@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ボードゲーム／カードゲーム コレクション</title>
+<style>
+  :root {
+    --bg:#12131a; --panel:#1b1d27; --panel2:#232634; --line:#2f3344;
+    --ink:#eef0f6; --dim:#9aa1b5; --accent:#e0b352; --accent2:#6ea8fe;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    line-height:1.7;
+  }
+  a { color:var(--accent2); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px 80px; }
+  header.top {
+    padding:56px 20px 32px; text-align:center;
+    background:radial-gradient(120% 100% at 50% 0%, #2a2d3d 0%, var(--bg) 70%);
+    border-bottom:1px solid var(--line);
+  }
+  header.top h1 { margin:0 0 8px; font-size:30px; letter-spacing:.04em; }
+  header.top p { margin:0; color:var(--dim); font-size:14px; }
+  .count { color:var(--accent); font-weight:700; }
+  .tools {
+    position:sticky; top:0; z-index:5; margin:0 -20px 24px; padding:12px 20px;
+    background:rgba(18,19,26,.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line); display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+  }
+  .tools input, .tools select {
+    background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px; font:inherit; font-size:14px;
+  }
+  .tools input[type="search"] { flex:1 1 220px; }
+  .tools label.chk input { width:15px; height:15px; flex:none; margin:0; accent-color:var(--accent); }
+  .tools .hit { color:var(--dim); font-size:13px; margin-left:auto; }
+  nav.toc { margin:28px 0 40px; }
+  nav.toc h2 { font-size:15px; color:var(--dim); font-weight:600; letter-spacing:.1em; margin:0 0 12px; }
+  nav.toc ul { list-style:none; margin:0; padding:0;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:2px 14px; }
+  nav.toc a { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; padding:4px 0;
+    color:var(--ink); text-decoration:none; font-size:14px; border-bottom:1px dotted transparent; }
+  nav.toc a:hover { color:var(--accent); border-bottom-color:var(--line); }
+  nav.toc .num { color:var(--dim); font-family:ui-monospace,"SFMono-Regular",Menlo,monospace; font-size:12px; }
+  section.game {
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:22px 24px 24px; margin:0 0 22px; scroll-margin-top:70px;
+  }
+  .game-head { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .chapter {
+    font-family:ui-monospace,"SFMono-Regular",Menlo,monospace; font-size:13px;
+    color:var(--bg); background:var(--accent); border-radius:6px; padding:2px 8px; font-weight:700;
+  }
+  .game-head h2 { margin:0; font-size:21px; font-weight:700; }
+  .yomi { font-size:14px; color:var(--dim); font-weight:500; margin-left:8px; }
+  .orig { display:block; font-size:13px; color:var(--dim); font-weight:400; letter-spacing:.02em; }
+  .rec-badge { font-size:11px; font-weight:700; letter-spacing:.08em; color:#12131a;
+    background:linear-gradient(135deg,#e0b352,#f2d089); border-radius:999px; padding:3px 11px; }
+  section.game.rec { border-color:#5a4a25; box-shadow:0 0 0 1px rgba(224,179,82,.18) inset; }
+  nav.toc a.rec { color:var(--accent); }
+  nav.toc .star { white-space:nowrap; font-size:10px; color:var(--accent); border:1px solid rgba(224,179,82,.45);
+    border-radius:999px; padding:0 6px; margin-left:6px; }
+  .tools label.chk { display:flex; align-items:center; gap:6px; font-size:14px;
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  .bgg { margin-left:auto; font-size:12px; color:var(--dim); text-decoration:none; }
+  .bgg:hover { color:var(--accent2); }
+  .lead { margin:14px 0 16px; font-size:15px; }
+  ul.meta { list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:0; }
+  ul.meta li { background:var(--panel2); border:1px solid var(--line); border-radius:999px;
+    padding:4px 14px; font-size:13px; display:flex; gap:8px; align-items:baseline; }
+  ul.meta .k { color:var(--dim); font-size:11px; letter-spacing:.08em; }
+  ul.meta .v { font-weight:600; }
+  .shots { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,5fr); gap:14px; }
+  .shots figure { margin:0; background:var(--panel2); border:1px solid var(--line);
+    border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .shots img { width:100%; height:260px; object-fit:contain; background:#0d0e13; display:block; }
+  .shots figcaption { font-size:11.5px; color:var(--dim); padding:7px 10px;
+    border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  section.pending { background:var(--panel); border:1px dashed var(--line); border-radius:14px;
+    padding:20px 24px; margin:0 0 22px; }
+  section.pending h2 { margin:0 0 8px; font-size:17px; color:var(--accent); }
+  section.pending p { margin:0 0 12px; font-size:13.5px; color:var(--dim); }
+  section.pending ul { margin:0; padding-left:20px; font-size:14px; columns:2; }
+  @media (max-width:640px) { section.pending ul { columns:1; } }
+  footer { color:var(--dim); font-size:12.5px; text-align:center; padding:30px 20px 0;
+    border-top:1px solid var(--line); margin-top:40px; }
+  @media (max-width:640px) {
+    .shots { grid-template-columns:1fr; }
+    .shots img { height:220px; }
+    header.top h1 { font-size:23px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>ボードゲーム／カードゲーム コレクション</h1>
+  <p>所蔵 <span class="count">71</span> タイトル（うち <span class="count">11</span> 件がおすすめ）／ 写真・基礎データ出典: BoardGameGeek</p>
+</header>
+<div class="wrap">
+  <div class="tools">
+    <input id="q" type="search" placeholder="タイトルで検索（例: パンデミック / Catan）">
+    <select id="pl">
+      <option value="">人数で絞る</option>
+      <option value="2">2人で遊べる</option>
+      <option value="3">3人で遊べる</option>
+      <option value="4">4人で遊べる</option>
+      <option value="5">5人で遊べる</option>
+      <option value="6">6人以上で遊べる</option>
+    </select>
+    <select id="tm">
+      <option value="">時間で絞る</option>
+      <option value="30">〜30分</option>
+      <option value="60">〜60分</option>
+      <option value="120">〜120分</option>
+      <option value="999">120分以上あり</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="rec"> おすすめだけ</label>
+    <span class="hit" id="hit"></span>
+  </div>
+
+  <nav class="toc">
+    <h2>目次</h2>
+    <ul><li><a href="#g148228" class="rec"><span class="num">01</span>宝石のきらめき<span class="star">おすすめ</span></a></li>
+    <li><a href="#g30549" class="rec"><span class="num">02</span>パンデミック<span class="star">おすすめ</span></a></li>
+    <li><a href="#g15512" class="rec"><span class="num">03</span>インカの黄金<span class="star">おすすめ</span></a></li>
+    <li><a href="#g432" class="rec"><span class="num">04</span>6ニムト<span class="star">おすすめ</span></a></li>
+    <li><a href="#g822" class="rec"><span class="num">05</span>カルカソンヌ<span class="star">おすすめ</span></a></li>
+    <li><a href="#g232238" class="rec"><span class="num">06</span>ロストレガシー<span class="star">おすすめ</span></a></li>
+    <li><a href="#g40692" class="rec"><span class="num">07</span>スモール・ワールド<span class="star">おすすめ</span></a></li>
+    <li><a href="#g32116" class="rec"><span class="num">08</span>エアーシップ<span class="star">おすすめ</span></a></li>
+    <li><a href="#g1159" class="rec"><span class="num">09</span>エヴォ<span class="star">おすすめ</span></a></li>
+    <li><a href="#g31481" class="rec"><span class="num">10</span>ギャラクシー・トラッカー<span class="star">おすすめ</span></a></li>
+    <li><a href="#g12" class="rec"><span class="num">11</span>ラー<span class="star">おすすめ</span></a></li>
+    <li><a href="#g93" class=""><span class="num">12</span>エルグランデ</a></li>
+    <li><a href="#g16177" class=""><span class="num">13</span>ソロモン王の鉱脈</a></li>
+    <li><a href="#g394" class=""><span class="num">14</span>カフナ</a></li>
+    <li><a href="#g83330" class=""><span class="num">15</span>マンション・オブ・マッドネス</a></li>
+    <li><a href="#g68448" class=""><span class="num">16</span>セブン・ワンダーズ</a></li>
+    <li><a href="#g1294" class=""><span class="num">17</span>クルー</a></li>
+    <li><a href="#g150" class=""><span class="num">18</span>ピッチカー</a></li>
+    <li><a href="#g438" class=""><span class="num">19</span>スコットランドヤード</a></li>
+    <li><a href="#g199" class=""><span class="num">20</span>マンハッタン</a></li>
+    <li><a href="#g492" class=""><span class="num">21</span>アラジンのドラゴン</a></li>
+    <li><a href="#g39463" class=""><span class="num">22</span>コズミック・エンカウンター</a></li>
+    <li><a href="#g123260" class=""><span class="num">23</span>シティビルダー</a></li>
+    <li><a href="#g36218" class=""><span class="num">24</span>ドミニオン</a></li>
+    <li><a href="#g9209" class=""><span class="num">25</span>チケット・トゥ・ライド</a></li>
+    <li><a href="#g15987" class=""><span class="num">26</span>アーカム・ホラー</a></li>
+    <li><a href="#g100423" class=""><span class="num">27</span>エルダー・サイン</a></li>
+    <li><a href="#g9217" class=""><span class="num">28</span>セント・ぺテルスブルグ</a></li>
+    <li><a href="#g104162" class=""><span class="num">29</span>ディセント</a></li>
+    <li><a href="#g8098" class=""><span class="num">30</span>ジャングル・スピード</a></li>
+    <li><a href="#g21704" class=""><span class="num">31</span>フィジー</a></li>
+    <li><a href="#g192153" class=""><span class="num">32</span>パンデミック：クトゥルフの呼び声</a></li>
+    <li><a href="#g2478" class=""><span class="num">33</span>クワークス</a></li>
+    <li><a href="#g65244" class=""><span class="num">34</span>禁じられた島</a></li>
+    <li><a href="#g10" class=""><span class="num">35</span>エルフェンランド</a></li>
+    <li><a href="#g10547" class=""><span class="num">36</span>丘の上の裏切り者の館</a></li>
+    <li><a href="#g27649" class=""><span class="num">37</span>ドラゴンクエスト ダンジョン</a></li>
+    <li><a href="#g13" class=""><span class="num">38</span>カタンの開拓者</a></li>
+    <li><a href="#g150376" class=""><span class="num">39</span>デッド・オブ・ウィンター</a></li>
+    <li><a href="#g2453" class=""><span class="num">40</span>ブロックス</a></li>
+    <li><a href="#g127398" class=""><span class="num">41</span>アンドールの伝説</a></li>
+    <li><a href="#g129622" class=""><span class="num">42</span>ラブレター</a></li>
+    <li><a href="#g39856" class=""><span class="num">43</span>ディクシット</a></li>
+    <li><a href="#g88408" class=""><span class="num">44</span>ナイトフォール</a></li>
+    <li><a href="#g45" class=""><span class="num">45</span>ブラフ</a></li>
+    <li><a href="#g3076" class=""><span class="num">46</span>プエルトリコ</a></li>
+    <li><a href="#g31260" class=""><span class="num">47</span>アグリコラ</a></li>
+    <li><a href="#g37111" class=""><span class="num">48</span>ギャラクティカ</a></li>
+    <li><a href="#g147116" class=""><span class="num">49</span>ウィッチャー</a></li>
+    <li><a href="#g39339" class=""><span class="num">50</span>アンドロイド</a></li>
+    <li><a href="#g10630" class=""><span class="num">51</span>メモワール４４</a></li>
+    <li><a href="#g50" class=""><span class="num">52</span>ロストシティ</a></li>
+    <li><a href="#g55763" class=""><span class="num">53</span>ミスターX</a></li>
+    <li><a href="#g2895" class=""><span class="num">54</span>ナノ・フィクショナリ</a></li>
+    <li><a href="#g3139" class=""><span class="num">55</span>ゴールドランド</a></li>
+    <li><a href="#g118" class=""><span class="num">56</span>モダンアート</a></li>
+    <li><a href="#g22245" class=""><span class="num">57</span>タイムズスクウェア</a></li>
+    <li><a href="#g337" class=""><span class="num">58</span>なつのたからもの</a></li>
+    <li><a href="#g158991" class=""><span class="num">59</span>犯人は踊る</a></li>
+    <li><a href="#g5664" class=""><span class="num">60</span>ドミンゴ</a></li>
+    <li><a href="#g37380" class=""><span class="num">61</span>ロール・スロー・ザ・エイジズ</a></li>
+    <li><a href="#g15062" class=""><span class="num">62</span>キャメロットを覆う影</a></li>
+    <li><a href="#g10802" class=""><span class="num">63</span>カイピラニア</a></li>
+    <li><a href="#g63268" class=""><span class="num">64</span>ドブル</a></li>
+    <li><a href="#g18866" class=""><span class="num">65</span>ひつじパニック！</a></li>
+    <li><a href="#g28143" class=""><span class="num">66</span>レース・フォー・ザ・ギャラクシー</a></li>
+    <li><a href="#g7717" class=""><span class="num">67</span>ディ・ブルグ</a></li>
+    <li><a href="#g11971" class=""><span class="num">68</span>ごきぶりポーカー</a></li>
+    <li><a href="#g2734" class=""><span class="num">69</span>ホッサ</a></li>
+    <li><a href="#g355473" class=""><span class="num">70</span>3秒ルール</a></li>
+    <li><a href="#g296556" class=""><span class="num">71</span>ヒットマンガ</a></li></ul>
+  </nav>
+
+  
+<section class="game rec" id="g148228" data-name="splendor 宝石のきらめき splendor" data-min="2" data-max="4" data-time="30" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">01</span>
+    <h2>宝石のきらめき<span class="orig">Splendor</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/148228/splendor" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">宝石トークンを集めてカードを買い、割引を連鎖させて名声を稼ぐ。ルール5分・満足度の高い拡大再生産。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2014年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/148228-splendor-box.jpg" alt="Splendor パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/148228-splendor-play.jpg" alt="Splendor プレイ風景" loading="lazy"><figcaption>Splendor, Space Cowboys, 2014 — card and bonus tile layout during play (image provided by the publisher)</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g30549" data-name="パンデミック  pandemic" data-min="2" data-max="4" data-time="45" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">02</span>
+    <h2>パンデミック<span class="orig">Pandemic</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/30549/pandemic" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">4つの感染症が広がる世界を、能力の異なる専門家チームで飛び回り、治療薬の開発を目指す協力ゲームの代表作。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/30549-pandemic-box.jpg" alt="パンデミック パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/30549-pandemic-play.jpg" alt="パンデミック プレイ風景" loading="lazy"><figcaption>Fifth time is a charm...  We finally beat the germs!!!</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g15512" data-name="インカの黄金  incan gold" data-min="3" data-max="8" data-time="40" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">03</span>
+    <h2>インカの黄金<span class="orig">Incan Gold</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/15512/diamant" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">遺跡に潜って宝石を拾い、罠が出る前に引き返すか奥へ進むかを全員同時に決めるチキンレース。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">20〜40分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2005年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/15512-diamant-box.jpg" alt="インカの黄金 パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/15512-diamant-play.jpg" alt="インカの黄金 プレイ風景" loading="lazy"><figcaption>Pic 1 of 2016 version</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g432" data-name="6ニムト  6 nimmt!" data-min="2" data-max="10" data-time="45" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">04</span>
+    <h2>6ニムト<span class="orig">6 nimmt!</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/432/take-5" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">数字カードを一斉に出して4つの列に並べ、6枚目を置いてしまった人が牛(失点)を引き取る大人数向けの定番。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜10人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1994年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/432-take-5-box.jpg" alt="6ニムト パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/432-take-5-play.jpg" alt="6ニムト プレイ風景" loading="lazy"><figcaption>6 Nimmt game in progress</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g822" data-name="カルカソンヌ  carcassonne" data-min="2" data-max="5" data-time="45" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">05</span>
+    <h2>カルカソンヌ<span class="orig">Carcassonne</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/822/carcassonne" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">タイルを1枚ずつ並べて道や街をつなぎ、手下(ミープル)を置いて得点する。誰とでも遊べるタイル配置の定番。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜45分</span></li>
+    <li><span class="k">対象</span><span class="v">7歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2000年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/822-carcassonne-box.jpg" alt="カルカソンヌ パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/822-carcassonne-play.jpg" alt="カルカソンヌ プレイ風景" loading="lazy"><figcaption>I was playing with my daughters, and the younger one managed to make a little heart!</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g232238" data-name="lost legacy ロストレガシー new lost legacy" data-min="2" data-max="4" data-time="0" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">06</span>
+    <h2>ロストレガシー<span class="orig">Lost Legacy / New Lost Legacy</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/232238/new-lost-legacy" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">『ラブレター』の公式スピンオフ。1枚だけの手札を入れ替えながら、隠された秘宝の在り処を推理する。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約10分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2017年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/232238-new-lost-legacy-box.jpg" alt="Lost Legacy パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/232238-new-lost-legacy-play.jpg" alt="Lost Legacy プレイ風景" loading="lazy"><figcaption>Base cards</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g40692" data-name="small world スモール・ワールド small world" data-min="2" data-max="5" data-time="80" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">07</span>
+    <h2>スモール・ワールド<span class="orig">Small World</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/40692/small-world" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">種族と特殊能力の組み合わせを選んで手狭な大陸を侵略し、旨みが薄れたら潔く「衰退」させて次の種族へ。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">40〜80分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2009年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/40692-small-world-box.jpg" alt="Small World パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/40692-small-world-play.jpg" alt="Small World プレイ風景" loading="lazy"><figcaption>After our first game of Small World. The game ended up pretty close with 88-86-84-61.</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g32116" data-name="airship エアーシップ airships" data-min="2" data-max="4" data-time="60" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">08</span>
+    <h2>エアーシップ<span class="orig">Airship / Airships</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/32116/airships" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">色付きダイスを組み合わせて格納庫・技師・エンジンを揃え、自分の飛行船団を仕立てる拡大再生産ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">45〜60分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2007年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/32116-airships-box.jpg" alt="Airship パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/32116-airships-play.jpg" alt="Airship プレイ風景" loading="lazy"><figcaption>Overview</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g1159" data-name="evo エヴォ evo" data-min="3" data-max="5" data-time="120" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">09</span>
+    <h2>エヴォ<span class="orig">Evo</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/1159/evo" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">気候が変動する大陸で恐竜に毛皮や角を進化させ、住みやすい土地を求めて移動しながら生き延びる。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜120分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2001年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/1159-evo-box.jpg" alt="Evo パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/1159-evo-play.jpg" alt="Evo プレイ風景" loading="lazy"><figcaption>プレイ風景</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g31481" data-name="galaxy trucker ギャラクシー・トラッカー galaxy trucker" data-min="2" data-max="4" data-time="60" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">10</span>
+    <h2>ギャラクシー・トラッカー<span class="orig">Galaxy Trucker</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/31481/galaxy-trucker" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">制限時間内にパイプ部品で宇宙船を組み立て、隕石だらけの航路でどこまで原形を保てるか試す爆笑ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約60分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2007年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/31481-galaxy-trucker-box.jpg" alt="Galaxy Trucker パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/31481-galaxy-trucker-play.jpg" alt="Galaxy Trucker プレイ風景" loading="lazy"><figcaption>Game in progress (rendered)</figcaption></figure></div>
+</section>
+
+<section class="game rec" id="g12" data-name="ra ラー ra" data-min="2" data-max="5" data-time="60" data-rec="1">
+  <header class="game-head">
+    <span class="chapter">11</span>
+    <h2>ラー<span class="orig">Ra</span></h2><span class="rec-badge">おすすめ</span>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/12/ra" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">古代エジプトの文物をタイルで集め、いつ競りに踏み切るかを見極めるプッシュユアラック型の競りゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">45〜60分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1999年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/12-ra-box.jpg" alt="Ra パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/12-ra-play.jpg" alt="Ra プレイ風景" loading="lazy"><figcaption>Version comparison: Uberplay (left), WindRider Games (right)</figcaption></figure></div>
+</section>
+
+<section class="game" id="g93" data-name="el grande エルグランデ el grande" data-min="2" data-max="5" data-time="120" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">12</span>
+    <h2>エルグランデ<span class="orig">El Grande</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/93/el-grande" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">中世スペインの大貴族となり、騎士コマを各地方に送り込んで多数派を奪い合うエリアマジョリティの古典。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜120分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1995年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/93-el-grande-box.jpg" alt="El Grande パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/93-el-grande-play.jpg" alt="El Grande プレイ風景" loading="lazy"><figcaption>5 Player game of the latest reprint of El Grande</figcaption></figure></div>
+</section>
+
+<section class="game" id="g16177" data-name="ソロモン王の鉱脈  könig salomons schatzkammer" data-min="2" data-max="5" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">13</span>
+    <h2>ソロモン王の鉱脈<span class="orig">König Salomons Schatzkammer</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/16177/konig-salomons-schatzkammer" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">スーダン南部の発掘現場を舞台に、ソロモン王の宝物庫から財宝を運び出す探検ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2005年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/16177-k-nig-salomons-schatzkammer-box.jpg" alt="ソロモン王の鉱脈 パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/16177-k-nig-salomons-schatzkammer-play.jpg" alt="ソロモン王の鉱脈 プレイ風景" loading="lazy"><figcaption>3 player game</figcaption></figure></div>
+</section>
+
+<section class="game" id="g394" data-name="kahuna カフナ kahuna" data-min="2" data-max="2" data-time="40" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">14</span>
+    <h2>カフナ<span class="orig">Kahuna</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/394/kahuna" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">南洋の島々に橋を架け、勢力の逆転を狙って島の支配権を奪い合う2人用の陣取りカードゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜40分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1998年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/394-kahuna-box.jpg" alt="Kahuna パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/394-kahuna-play.jpg" alt="Kahuna プレイ風景" loading="lazy"><figcaption>End of game in the winter sun</figcaption></figure></div>
+</section>
+
+<section class="game" id="g83330" data-name="mansions of madness マンション・オブ・マッドネス mansions of madness" data-min="2" data-max="5" data-time="180" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">15</span>
+    <h2>マンション・オブ・マッドネス<span class="orig">Mansions of Madness</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/83330/mansions-of-madness" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">1人がキーパー役として館に恐怖を仕掛け、探索者たちが謎を解いて生還を目指すクトゥルフ神話の探索ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">120〜180分</span></li>
+    <li><span class="k">対象</span><span class="v">13歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2011年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/83330-mansions-of-madness-box.jpg" alt="Mansions of Madness パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/83330-mansions-of-madness-play.jpg" alt="Mansions of Madness プレイ風景" loading="lazy"><figcaption>Overview of the Game Situation</figcaption></figure></div>
+</section>
+
+<section class="game" id="g68448" data-name="7 wonders セブン・ワンダーズ 7 wonders" data-min="2" data-max="7" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">16</span>
+    <h2>セブン・ワンダーズ<span class="orig">7 Wonders</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/68448/7-wonders" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">手札を隣へ回しながら同時にカードを選び、3つの時代で自分の古代文明を育てる高速ドラフトゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜7人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2010年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/68448-7-wonders-box.jpg" alt="7 Wonders パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/68448-7-wonders-play.jpg" alt="7 Wonders プレイ風景" loading="lazy"><figcaption>At the end of a 6 player game. The table is full.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g1294" data-name="clue クルー clue" data-min="2" data-max="6" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">17</span>
+    <h2>クルー<span class="orig">Clue</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/1294/clue" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">屋敷で起きた殺人事件の「犯人・凶器・部屋」を、聞き込みと消去法で絞り込む定番のミステリーゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1949年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/1294-clue-box.jpg" alt="Clue パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/1294-clue-play.jpg" alt="Clue プレイ風景" loading="lazy"><figcaption>A timeless game.  It never gets old.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g150" data-name="pitch car ピッチカー pitchcar" data-min="2" data-max="8" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">18</span>
+    <h2>ピッチカー<span class="orig">Pitch Car / PitchCar</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/150/pitchcar" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">木製コースを自由に組み、コマを指ではじいて走らせるアクションレース。コースアウトの悲鳴込みで楽しい。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">6歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1995年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/150-pitchcar-box.jpg" alt="Pitch Car パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/150-pitchcar-play.jpg" alt="Pitch Car プレイ風景" loading="lazy"><figcaption>Staring down the track: an example setup</figcaption></figure></div>
+</section>
+
+<section class="game" id="g438" data-name="スコットランドヤード  scotland yard" data-min="2" data-max="6" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">19</span>
+    <h2>スコットランドヤード<span class="orig">Scotland Yard</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/438/scotland-yard" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">怪盗X役1人を、刑事チームがロンドンの交通機関の記録だけを頼りに追い詰める非対称の追跡ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1983年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/438-scotland-yard-box.jpg" alt="スコットランドヤード パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/438-scotland-yard-play.jpg" alt="スコットランドヤード プレイ風景" loading="lazy"><figcaption>A Typical Log of Mr.X&#x27;s Travels</figcaption></figure></div>
+</section>
+
+<section class="game" id="g199" data-name="manhattan マンハッタン manhattan" data-min="2" data-max="4" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">20</span>
+    <h2>マンハッタン<span class="orig">Manhattan</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/199/manhattan" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">ブロックを積み上げて高層ビルを建て、世界6都市のスカイラインの持ち主を奪い合う立体的な陣取りゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1994年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/199-manhattan-box.jpg" alt="Manhattan パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/199-manhattan-play.jpg" alt="Manhattan プレイ風景" loading="lazy"><figcaption>The Board at the End of a 4-Player Game (Cards on the board are the size of regular playing cards)</figcaption></figure></div>
+</section>
+
+<section class="game" id="g492" data-name="aladdin&#x27;s dragons アラジンのドラゴン aladdin&#x27;s dragons" data-min="3" data-max="5" data-time="90" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">21</span>
+    <h2>アラジンのドラゴン<span class="orig">Aladdin&#x27;s Dragons</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/492/aladdins-dragons" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">洞窟に手下を送って財宝を掘り当て、それを元手に魔法の品を競り落とす秘密入札ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜90分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2000年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/492-aladdin-s-dragons-box.jpg" alt="Aladdin&#x27;s Dragons パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/492-aladdin-s-dragons-play.jpg" alt="Aladdin&#x27;s Dragons プレイ風景" loading="lazy"><figcaption>The board</figcaption></figure></div>
+</section>
+
+<section class="game" id="g39463" data-name="cosmic encounter コズミック・エンカウンター cosmic encounter" data-min="3" data-max="5" data-time="120" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">22</span>
+    <h2>コズミック・エンカウンター<span class="orig">Cosmic Encounter</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/39463/cosmic-encounter" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">ルールそのものを壊す固有能力を持つ異星人となり、交渉と裏切りを重ねて他星系に植民地を築く。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜120分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/39463-cosmic-encounter-box.jpg" alt="Cosmic Encounter パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/39463-cosmic-encounter-play.jpg" alt="Cosmic Encounter プレイ風景" loading="lazy"><figcaption>8 player game setup on custom galaxy play mat (cloth).</figcaption></figure></div>
+</section>
+
+<section class="game" id="g123260" data-name="シティビルダー  suburbia" data-min="1" data-max="4" data-time="90" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">23</span>
+    <h2>シティビルダー<span class="orig">Suburbia</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/123260/suburbia" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">六角タイルを買って住宅・商業・工業を配置し、人口と収入のエンジンを組み上げる都市開発ゲーム(原題 Suburbia)。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜90分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2012年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/123260-suburbia-box.jpg" alt="シティビルダー パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/123260-suburbia-play.jpg" alt="シティビルダー プレイ風景" loading="lazy"><figcaption>Suburbia gameplay.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g36218" data-name="dominion ドミニオン dominion" data-min="2" data-max="4" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">24</span>
+    <h2>ドミニオン<span class="orig">Dominion</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/36218/dominion" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">買ったカードが次の手札になる。自分の山札を作り替えながら王国を広げる、デッキ構築ゲームの元祖。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">13歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/36218-dominion-box.jpg" alt="Dominion パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/36218-dominion-play.jpg" alt="Dominion プレイ風景" loading="lazy"><figcaption>プレイ風景</figcaption></figure></div>
+</section>
+
+<section class="game" id="g9209" data-name="ticket to ride チケット・トゥ・ライド ticket to ride" data-min="2" data-max="5" data-time="60" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">25</span>
+    <h2>チケット・トゥ・ライド<span class="orig">Ticket to Ride</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/9209/ticket-to-ride" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">同色のカードを集めて路線を敷き、手元の目的地チケットを結ぶ。ルールが簡単で誰とでも遊べる鉄道ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜60分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2004年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/9209-ticket-to-ride-box.jpg" alt="Ticket to Ride パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/9209-ticket-to-ride-play.jpg" alt="Ticket to Ride プレイ風景" loading="lazy"><figcaption>Revised Edition 2025</figcaption></figure></div>
+</section>
+
+<section class="game" id="g15987" data-name="arkham horror アーカム・ホラー arkham horror" data-min="1" data-max="8" data-time="240" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">26</span>
+    <h2>アーカム・ホラー<span class="orig">Arkham Horror</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/15987/arkham-horror" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">1920年代のアーカムに開く異界の門を閉じ、旧支配者の復活を全員で阻止する重量級の協力ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">120〜240分</span></li>
+    <li><span class="k">対象</span><span class="v">14歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2005年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/15987-arkham-horror-box.jpg" alt="Arkham Horror パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/15987-arkham-horror-play.jpg" alt="Arkham Horror プレイ風景" loading="lazy"><figcaption>A closer shot of the game board. (Picture courtesy of dankflower.)</figcaption></figure></div>
+</section>
+
+<section class="game" id="g100423" data-name="elder sign エルダー・サイン elder sign" data-min="1" data-max="8" data-time="90" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">27</span>
+    <h2>エルダー・サイン<span class="orig">Elder Sign</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/100423/elder-sign" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">博物館を舞台に、ダイスを振って冒険の試練に挑みながら古き神の目覚めを食い止める協力型ダイスゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">約90分</span></li>
+    <li><span class="k">対象</span><span class="v">13歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2011年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/100423-elder-sign-box.jpg" alt="Elder Sign パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/100423-elder-sign-play.jpg" alt="Elder Sign プレイ風景" loading="lazy"><figcaption>Board set up, including other world adventure.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g9217" data-name="sankt petersburg セント・ぺテルスブルグ saint petersburg" data-min="2" data-max="4" data-time="60" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">28</span>
+    <h2>セント・ぺテルスブルグ<span class="orig">Sankt Petersburg / Saint Petersburg</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/9217/saint-petersburg" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">職人・建物・貴族の4フェイズを繰り返し、収入と得点のバランスを取りながら街を築く古典的な購入ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">45〜60分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2004年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/9217-saint-petersburg-box.jpg" alt="Sankt Petersburg パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/9217-saint-petersburg-play.jpg" alt="Sankt Petersburg プレイ風景" loading="lazy"><figcaption>Initial 4-player setup.  Which would you take?</figcaption></figure></div>
+</section>
+
+<section class="game" id="g104162" data-name="ディセント  descent: journeys in the dark (second edition)" data-min="1" data-max="5" data-time="120" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">29</span>
+    <h2>ディセント<span class="orig">Descent: Journeys in the Dark (Second Edition)</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/104162/descent-journeys-in-the-dark-second-edition" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">1人のオーバーロードと英雄たちが向かい合う、キャンペーン型のダンジョン探索ミニチュア対戦ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約120分</span></li>
+    <li><span class="k">対象</span><span class="v">14歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2012年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/104162-descent-journeys-in-the-dark-second-edition-box.jpg" alt="ディセント パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/104162-descent-journeys-in-the-dark-second-edition-play.jpg" alt="ディセント プレイ風景" loading="lazy"><figcaption>Trying to fit Interlude 1 on a small card table. View 2 of 2.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g8098" data-name="jungle speed ジャングル・スピード jungle speed" data-min="2" data-max="10" data-time="10" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">30</span>
+    <h2>ジャングル・スピード<span class="orig">Jungle Speed</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/8098/jungle-speed" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">めくったカードの図形が一致した瞬間、中央のトーテムを誰より早く掴む。純粋な反射神経の勝負。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜10人</span></li>
+    <li><span class="k">時間</span><span class="v">約10分</span></li>
+    <li><span class="k">対象</span><span class="v">7歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1997年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/8098-jungle-speed-box.jpg" alt="Jungle Speed パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/8098-jungle-speed-play.jpg" alt="Jungle Speed プレイ風景" loading="lazy"><figcaption>Who&#x27;s faster...</figcaption></figure></div>
+</section>
+
+<section class="game" id="g21704" data-name="fiji フィジー fiji" data-min="2" data-max="5" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">31</span>
+    <h2>フィジー<span class="orig">Fiji</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/21704/fiji" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">1777年のフィジー。色ビーズを秘密に差し出し、最多か最少かを狙って秘宝を競り落とす変則入札ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2006年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/21704-fiji-box.jpg" alt="Fiji パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/21704-fiji-play.jpg" alt="Fiji プレイ風景" loading="lazy"><figcaption>Dutch edition</figcaption></figure></div>
+</section>
+
+<section class="game" id="g192153" data-name="パンデミック reign of cthulhu パンデミック：クトゥルフの呼び声 reign of cthulhu" data-min="2" data-max="4" data-time="40" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">32</span>
+    <h2>パンデミック：クトゥルフの呼び声<span class="orig">パンデミック Reign of Cthulhu / Reign of Cthulhu</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/192153/reign-of-cthulhu" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">パンデミックの仕組みでクトゥルフ神話を描く独立作。正気を失いながら旧支配者の召喚を阻止する。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約40分</span></li>
+    <li><span class="k">対象</span><span class="v">14歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2016年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/192153-reign-of-cthulhu-box.jpg" alt="パンデミック Reign of Cthulhu パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/192153-reign-of-cthulhu-play.jpg" alt="パンデミック Reign of Cthulhu プレイ風景" loading="lazy"><figcaption>A closer look to the tabletop</figcaption></figure></div>
+</section>
+
+<section class="game" id="g2478" data-name="quirks クワークス quirks" data-min="1" data-max="4" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">33</span>
+    <h2>クワークス<span class="orig">Quirks</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/2478/quirks" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">ありえない動植物のパーツを掛け合わせて珍生物を進化させる、コミカルな生き物づくりゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">7歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1980年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/2478-quirks-box.jpg" alt="Quirks パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/2478-quirks-play.jpg" alt="Quirks プレイ風景" loading="lazy"><figcaption>The odd game of Quirks</figcaption></figure></div>
+</section>
+
+<section class="game" id="g65244" data-name="forbidden island 禁じられた島 forbidden island" data-min="2" data-max="4" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">34</span>
+    <h2>禁じられた島<span class="orig">Forbidden Island</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/65244/forbidden-island" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">沈みゆく島から4つの秘宝を回収してヘリポートへ脱出する、30分で遊べる入門向けの協力ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2010年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/65244-forbidden-island-box.jpg" alt="Forbidden Island パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/65244-forbidden-island-play.jpg" alt="Forbidden Island プレイ風景" loading="lazy"><figcaption>Fantastic artwork on everything.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g10" data-name="elfenland エルフェンランド elfenland" data-min="2" data-max="6" data-time="60" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">35</span>
+    <h2>エルフェンランド<span class="orig">Elfenland</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/10/elfenland" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">魔法の乗り物カードを使い分けてエルフの国を旅し、限られた手番でできるだけ多くの町を巡る。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約60分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1998年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/10-elfenland-box.jpg" alt="Elfenland パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/10-elfenland-play.jpg" alt="Elfenland プレイ風景" loading="lazy"><figcaption>The huge and colourful playing board of Elfenland</figcaption></figure></div>
+</section>
+
+<section class="game" id="g10547" data-name="betrayal at house on the hill 丘の上の裏切り者の館 betrayal at house on the hill" data-min="3" data-max="6" data-time="60" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">36</span>
+    <h2>丘の上の裏切り者の館<span class="orig">Betrayal at House on the Hill</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/10547/betrayal-at-house-on-the-hill" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">幽霊屋敷をみんなで探索していると、ある時点で仲間の1人が裏切り者に変わるホラー探索ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約60分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2004年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/10547-betrayal-at-house-on-the-hill-box.jpg" alt="Betrayal at House on the Hill パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/10547-betrayal-at-house-on-the-hill-play.jpg" alt="Betrayal at House on the Hill プレイ風景" loading="lazy"><figcaption>The explorers on the ground floor.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g27649" data-name="ドラゴンクエスト ダンジョン  dragon quest dungeon r" data-min="2" data-max="2" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">37</span>
+    <h2>ドラゴンクエスト ダンジョン<span class="orig">Dragon Quest Dungeon R</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/27649/dragon-quest-dungeon-r" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">衝立の裏で自分のダンジョンを組み立て、相手の勇者を迷わせる2人用の対戦ゲーム（1990年版の20周年復刻）。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2006年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/27649-dragon-quest-dungeon-r-box.jpg" alt="ドラゴンクエスト ダンジョン パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/27649-dragon-quest-dungeon-r-play.jpg" alt="ドラゴンクエスト ダンジョン プレイ風景" loading="lazy"><figcaption>プレイ風景</figcaption></figure></div>
+</section>
+
+<section class="game" id="g13" data-name="カタンの開拓者  catan" data-min="3" data-max="4" data-time="120" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">38</span>
+    <h2>カタンの開拓者<span class="orig">Catan</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/13/catan" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">サイコロで採れた資源を交渉で融通し合い、島に開拓地と道を広げていく近代ボードゲームの入口。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜120分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1995年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/13-catan-box.jpg" alt="カタンの開拓者 パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/13-catan-play.jpg" alt="カタンの開拓者 プレイ風景" loading="lazy"><figcaption>プレイ風景</figcaption></figure></div>
+</section>
+
+<section class="game" id="g150376" data-name="dead of winter デッド・オブ・ウィンター dead of winter: a crossroads game" data-min="2" data-max="5" data-time="120" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">39</span>
+    <h2>デッド・オブ・ウィンター<span class="orig">Dead of Winter / Dead of Winter: A Crossroads Game</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/150376/dead-of-winter-a-crossroads-game" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">ゾンビ禍のコロニーを共同運営しつつ、各自が秘密の目的と裏切り者の疑いを抱える半協力ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜120分</span></li>
+    <li><span class="k">対象</span><span class="v">13歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2014年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/150376-dead-of-winter-a-crossroads-game-box.jpg" alt="Dead of Winter パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/150376-dead-of-winter-a-crossroads-game-play.jpg" alt="Dead of Winter プレイ風景" loading="lazy"><figcaption>One of the days from Dead of Winter...</figcaption></figure></div>
+</section>
+
+<section class="game" id="g2453" data-name="blocks ブロックス blokus" data-min="2" data-max="4" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">40</span>
+    <h2>ブロックス<span class="orig">Blocks / Blokus</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/2453/blokus" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">自分の色のブロックを角だけで接するように置いていく、四人打ちの陣取りパズルゲーム(Blokus)。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">7歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2000年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/2453-blokus-box.jpg" alt="Blocks パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/2453-blokus-play.jpg" alt="Blocks プレイ風景" loading="lazy"><figcaption>Yellow Looses Big</figcaption></figure></div>
+</section>
+
+<section class="game" id="g127398" data-name="アンドールの伝説  legends of andor" data-min="2" data-max="4" data-time="90" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">41</span>
+    <h2>アンドールの伝説<span class="orig">Legends of Andor</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/127398/legends-of-andor" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">物語が章ごとに進むシナリオ形式の協力ファンタジー。時間との戦いを強いられながら王国を守る。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜90分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2012年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/127398-legends-of-andor-box.jpg" alt="アンドールの伝説 パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/127398-legends-of-andor-play.jpg" alt="アンドールの伝説 プレイ風景" loading="lazy"><figcaption>Game in progress, legend 1</figcaption></figure></div>
+</section>
+
+<section class="game" id="g129622" data-name="ラブレター  love letter" data-min="2" data-max="4" data-time="20" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">42</span>
+    <h2>ラブレター<span class="orig">Love Letter</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/129622/love-letter" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">手札はたった1枚。8種類のカード効果で相手を脱落させ、姫に恋文を届ける超軽量の推理ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約20分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2012年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/129622-love-letter-box.jpg" alt="ラブレター パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/129622-love-letter-play.jpg" alt="ラブレター プレイ風景" loading="lazy"><figcaption>The cards</figcaption></figure></div>
+</section>
+
+<section class="game" id="g39856" data-name="dixit ディクシット dixit" data-min="3" data-max="6" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">43</span>
+    <h2>ディクシット<span class="orig">Dixit</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/39856/dixit" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">幻想的な絵札に曖昧な言葉を添える。全員に当てられても誰にも当てられても得点にならない連想ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/39856-dixit-box.jpg" alt="Dixit パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/39856-dixit-play.jpg" alt="Dixit プレイ風景" loading="lazy"><figcaption>cards 3</figcaption></figure></div>
+</section>
+
+<section class="game" id="g88408" data-name="nightfall ナイトフォール nightfall" data-min="2" data-max="5" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">44</span>
+    <h2>ナイトフォール<span class="orig">Nightfall</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/88408/nightfall" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">吸血鬼や人狼のカードを連鎖(チェーン)させて相手に傷を負わせる、対戦志向の攻撃的なデッキ構築ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2011年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/88408-nightfall-box.jpg" alt="Nightfall パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/88408-nightfall-play.jpg" alt="Nightfall プレイ風景" loading="lazy"><figcaption>The cards of Nightfall</figcaption></figure></div>
+</section>
+
+<section class="game" id="g45" data-name="bluff ブラフ bluff" data-min="2" data-max="10" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">45</span>
+    <h2>ブラフ<span class="orig">Bluff</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/45/perudo" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">サイコロを隠して振り、場に何個あるかを言い合う。宣言を疑うか吊り上げるかを読み合う定番のダイスブラフ。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜10人</span></li>
+    <li><span class="k">時間</span><span class="v">15〜30分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1800年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/45-perudo-box.jpg" alt="Bluff パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/45-perudo-play.jpg" alt="Bluff プレイ風景" loading="lazy"><figcaption>My wife and I love this game!</figcaption></figure></div>
+</section>
+
+<section class="game" id="g3076" data-name="puerto rico プエルトリコ puerto rico" data-min="3" data-max="5" data-time="150" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">46</span>
+    <h2>プエルトリコ<span class="orig">Puerto Rico</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/3076/puerto-rico" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">毎ラウンド役割を選び合い、その効果を全員が共有する。農園経営と出荷で得点を競う重量級ユーロの金字塔。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">90〜150分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2002年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/3076-puerto-rico-box.jpg" alt="Puerto Rico パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/3076-puerto-rico-play.jpg" alt="Puerto Rico プレイ風景" loading="lazy"><figcaption>Layout: the player&amp;#039;s board</figcaption></figure></div>
+</section>
+
+<section class="game" id="g31260" data-name="agricola アグリコラ agricola" data-min="1" data-max="5" data-time="150" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">47</span>
+    <h2>アグリコラ<span class="orig">Agricola</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/31260/agricola" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">17世紀の農民として家族を増やし、畑・家畜・住居を広げる。何もかも手が足りない過酷なワーカープレイスメント。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜150分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2007年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/31260-agricola-box.jpg" alt="Agricola パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/31260-agricola-play.jpg" alt="Agricola プレイ風景" loading="lazy"><figcaption>agricola hasn´t a big board... so noone expects how much place it needs when played with 4 players... - endgame situation</figcaption></figure></div>
+</section>
+
+<section class="game" id="g37111" data-name="glactica ギャラクティカ battlestar galactica: the board game" data-min="3" data-max="6" data-time="180" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">48</span>
+    <h2>ギャラクティカ<span class="orig">Glactica / Battlestar Galactica: The Board Game</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/37111/battlestar-galactica-the-board-game" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">艦隊を導く人類の中にサイロン(裏切り者)が紛れ込む、疑心暗鬼が延々と続く正体隠匿型の協力ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">120〜180分</span></li>
+    <li><span class="k">対象</span><span class="v">14歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/37111-battlestar-galactica-the-board-game-box.jpg" alt="Glactica パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/37111-battlestar-galactica-the-board-game-play.jpg" alt="Glactica プレイ風景" loading="lazy"><figcaption>One of my best board gaming experiences of all time. It was glorious.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g147116" data-name="witcher ウィッチャー the witcher adventure game" data-min="2" data-max="4" data-time="120" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">49</span>
+    <h2>ウィッチャー<span class="orig">Witcher / The Witcher Adventure Game</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/147116/the-witcher-adventure-game" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">ウィッチャーの世界を旅し、モンスター退治の依頼をこなしながら自分の物語を進めるアドベンチャーゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約120分</span></li>
+    <li><span class="k">対象</span><span class="v">16歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2014年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/147116-the-witcher-adventure-game-box.jpg" alt="Witcher パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/147116-the-witcher-adventure-game-play.jpg" alt="Witcher プレイ風景" loading="lazy"><figcaption>All set up and ready to learn</figcaption></figure></div>
+</section>
+
+<section class="game" id="g39339" data-name="android アンドロイド android" data-min="3" data-max="5" data-time="180" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">50</span>
+    <h2>アンドロイド<span class="orig">Android</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/39339/android" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">近未来都市を舞台に、5人の探偵がそれぞれの私生活の悩みを抱えながら殺人事件の真犯人を追う重量級ミステリー。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約180分</span></li>
+    <li><span class="k">対象</span><span class="v">13歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/39339-android-box.jpg" alt="Android パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/39339-android-play.jpg" alt="Android プレイ風景" loading="lazy"><figcaption>Android in our monthly meeting. What a board!!</figcaption></figure></div>
+</section>
+
+<section class="game" id="g10630" data-name="memoir&#x27;44 メモワール４４ memoir &#x27;44" data-min="2" data-max="4" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">51</span>
+    <h2>メモワール４４<span class="orig">Memoir&#x27;44 / Memoir &#x27;44</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/10630/memoir-44" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">第二次大戦の戦場をカードで指揮する2人用ウォーゲーム。史実のシナリオを1時間弱で追体験できる。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2004年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/10630-memoir-44-box.jpg" alt="Memoir&#x27;44 パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/10630-memoir-44-play.jpg" alt="Memoir&#x27;44 プレイ風景" loading="lazy"><figcaption>A faux-setup of Memoir &#x27;44 to demonstrate gameplay for our Board Game Society.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g50" data-name="lost cities ロストシティ lost cities" data-min="2" data-max="2" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">52</span>
+    <h2>ロストシティ<span class="orig">Lost Cities</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/50/lost-cities" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">5つの遺跡へ探検隊を送り、数字を昇順に並べて赤字を取り返す。降りるか続けるか悩ましい2人用カードゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1999年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/50-lost-cities-box.jpg" alt="Lost Cities パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/50-lost-cities-play.jpg" alt="Lost Cities プレイ風景" loading="lazy"><figcaption>プレイ風景</figcaption></figure></div>
+</section>
+
+<section class="game" id="g55763" data-name="mister x ミスターx mister x" data-min="2" data-max="6" data-time="60" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">53</span>
+    <h2>ミスターX<span class="orig">Mister X</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/55763/mister-x" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">スコットランドヤードの流れを汲む追跡ゲーム。逃亡者ミスターXの足取りを、断片的な手がかりから割り出す。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約60分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2009年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/55763-mister-x-box.jpg" alt="Mister X パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/55763-mister-x-play.jpg" alt="Mister X プレイ風景" loading="lazy"><figcaption>Game board</figcaption></figure></div>
+</section>
+
+<section class="game" id="g2895" data-name="nano fictionary ナノ・フィクショナリ nanofictionary" data-min="3" data-max="6" data-time="20" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">54</span>
+    <h2>ナノ・フィクショナリ<span class="orig">Nano Fictionary / Nanofictionary</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/2895/nanofictionary" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">登場人物・道具・場所のカードを並べて即興の短い物語を語り、面白さを全員の投票で競う。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">15〜20分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2002年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/2895-nanofictionary-box.jpg" alt="Nano Fictionary パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/2895-nanofictionary-play.jpg" alt="Nano Fictionary プレイ風景" loading="lazy"><figcaption>Postcard and Game Cards</figcaption></figure></div>
+</section>
+
+<section class="game" id="g3139" data-name="gold land ゴールドランド goldland" data-min="2" data-max="5" data-time="80" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">55</span>
+    <h2>ゴールドランド<span class="orig">Gold Land / Goldland</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/3139/goldland" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">秘境の島を探検し、装備を整えながら奥地の財宝を目指す、すごろく型のファミリー冒険ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜80分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2002年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/3139-goldland-box.jpg" alt="Gold Land パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/3139-goldland-play.jpg" alt="Gold Land プレイ風景" loading="lazy"><figcaption>5 player game - just found the temple!</figcaption></figure></div>
+</section>
+
+<section class="game" id="g118" data-name="modern art モダンアート modern art" data-min="3" data-max="5" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">56</span>
+    <h2>モダンアート<span class="orig">Modern Art</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/118/modern-art" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">5人の画家の作品を4種類の競り方式で売買し、自分の持ち札の市場価値を自ら吊り上げる競りゲームの傑作。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1992年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/118-modern-art-box.jpg" alt="Modern Art パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/118-modern-art-play.jpg" alt="Modern Art プレイ風景" loading="lazy"><figcaption>All the modern art in the game.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g22245" data-name="times square タイムズスクウェア royal visit" data-min="2" data-max="2" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">57</span>
+    <h2>タイムズスクウェア<span class="orig">Times Square / Royal Visit</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/22245/royal-visit" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">カードを出して王や道化を動かし、王冠を自分の館へ引き寄せる2人用の綱引きゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2人</span></li>
+    <li><span class="k">時間</span><span class="v">20〜30分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2006年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/22245-royal-visit-box.jpg" alt="Times Square パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/22245-royal-visit-play.jpg" alt="Times Square プレイ風景" loading="lazy"><figcaption>even the tough bodyguards can&#x27;t resist the wonderful yellow persona of Handsome Hal</figcaption></figure></div>
+</section>
+
+<section class="game" id="g337" data-name="なつのたからもの  circus flohcati" data-min="2" data-max="5" data-time="15" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">58</span>
+    <h2>なつのたからもの<span class="orig">Circus Flohcati</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/337/circus-flohcati" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">場のカードを取るか、山から1枚めくって場を増やすか。10色の出し物を集める、引き際が悩ましい小箱ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜5人</span></li>
+    <li><span class="k">時間</span><span class="v">約15分</span></li>
+    <li><span class="k">対象</span><span class="v">6歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1998年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/337-circus-flohcati-box.jpg" alt="なつのたからもの パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/337-circus-flohcati-play.jpg" alt="なつのたからもの プレイ風景" loading="lazy"><figcaption>Game In Play With 2 Children and Myself</figcaption></figure></div>
+</section>
+
+<section class="game" id="g158991" data-name="犯人は踊る  hannin wa odoru" data-min="3" data-max="8" data-time="10" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">59</span>
+    <h2>犯人は踊る<span class="orig">Hannin Wa Odoru</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/158991/hannin-wa-odoru" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">4枚の手札を1枚ずつ出し、犯人カードを押し付け合う。捕まえるか逃げ切るかを10分で決める推理カードゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">約10分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2013年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/158991-hannin-wa-odoru-box.jpg" alt="犯人は踊る パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/158991-hannin-wa-odoru-play.jpg" alt="犯人は踊る プレイ風景" loading="lazy"><figcaption>GAME info</figcaption></figure></div>
+</section>
+
+<section class="game" id="g5664" data-name="domingo ドミンゴ 3 or more" data-min="2" data-max="4" data-time="30" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">60</span>
+    <h2>ドミンゴ<span class="orig">Domingo / 3 Or More</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/5664/3-or-more" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">3色の点が描かれたタイルを並べ、同じ色を3つ以上つなげて得点する、ラベンスバーガーの古典ファミリーゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約30分</span></li>
+    <li><span class="k">対象</span><span class="v">7歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">1980年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/5664-3-or-more-box.jpg" alt="Domingo パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/5664-3-or-more-play.jpg" alt="Domingo プレイ風景" loading="lazy"><figcaption>Playing
+</figcaption></figure></div>
+</section>
+
+<section class="game" id="g37380" data-name="roll through the ages ロール・スロー・ザ・エイジズ roll through the ages: the bronze age" data-min="1" data-max="4" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">61</span>
+    <h2>ロール・スロー・ザ・エイジズ<span class="orig">Roll Through the Ages / Roll Through the Ages: The Bronze Age</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/37380/roll-through-the-ages-the-bronze-age" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">ダイスで食料と労働力を得て都市と記念碑を建てる、15分で終わる紙ペン式の文明ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">1〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2008年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/37380-roll-through-the-ages-the-bronze-age-box.jpg" alt="Roll Through the Ages パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/37380-roll-through-the-ages-the-bronze-age-play.jpg" alt="Roll Through the Ages プレイ風景" loading="lazy"><figcaption>Game Play</figcaption></figure></div>
+</section>
+
+<section class="game" id="g15062" data-name="shadows over camelot キャメロットを覆う影 shadows over camelot" data-min="3" data-max="7" data-time="90" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">62</span>
+    <h2>キャメロットを覆う影<span class="orig">Shadows over Camelot</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/15062/shadows-over-camelot" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">円卓の騎士として複数の危機に手分けして対処する。ただし味方の中に裏切り者がいるかもしれない協力ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜7人</span></li>
+    <li><span class="k">時間</span><span class="v">60〜90分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2005年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/15062-shadows-over-camelot-box.jpg" alt="Shadows over Camelot パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/15062-shadows-over-camelot-play.jpg" alt="Shadows over Camelot プレイ風景" loading="lazy"><figcaption>Set up for a 6 player game</figcaption></figure></div>
+</section>
+
+<section class="game" id="g10802" data-name="kai piranja カイピラニア somethin&#x27; fishy" data-min="3" data-max="6" data-time="15" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">63</span>
+    <h2>カイピラニア<span class="orig">Kai Piranja / Somethin&#x27; Fishy</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/10802/somethin-fishy" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">大きい魚が小さい魚を食べていく列を作り、同じ魚が3枚そろったら太った魚を横取りする軽量カードゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約15分</span></li>
+    <li><span class="k">対象</span><span class="v">6歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2004年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/10802-somethin-fishy-box.jpg" alt="Kai Piranja パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/10802-somethin-fishy-play.jpg" alt="Kai Piranja プレイ風景" loading="lazy"><figcaption>Components of the 2020 EN/DE version</figcaption></figure></div>
+</section>
+
+<section class="game" id="g63268" data-name="dobble ドブル spot it!" data-min="2" data-max="8" data-time="15" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">64</span>
+    <h2>ドブル<span class="orig">Dobble / Spot it!</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/63268/spot-it" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">2枚のカードに必ず1つだけ存在する共通の絵柄を、誰より早く見つけて叫ぶ瞬発力ゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">約15分</span></li>
+    <li><span class="k">対象</span><span class="v">6歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2009年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/63268-spot-it-box.jpg" alt="Dobble パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/63268-spot-it-play.jpg" alt="Dobble プレイ風景" loading="lazy"><figcaption>Two cards - can you find the matching symbols?</figcaption></figure></div>
+</section>
+
+<section class="game" id="g18866" data-name="chear panic! ひつじパニック！ shear panic" data-min="2" data-max="4" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">65</span>
+    <h2>ひつじパニック！<span class="orig">Chear Panic! / Shear Panic</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/18866/shear-panic" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">羊の群れの並びが刻々と変わる中、自分の羊をより良い位置へ動かして得点を稼ぐ、風変わりな羊のゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">10歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2005年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/18866-shear-panic-box.jpg" alt="Chear Panic! パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/18866-shear-panic-play.jpg" alt="Chear Panic! プレイ風景" loading="lazy"><figcaption>during the game</figcaption></figure></div>
+</section>
+
+<section class="game" id="g28143" data-name="race for the galaxy レース・フォー・ザ・ギャラクシー race for the galaxy" data-min="2" data-max="4" data-time="60" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">66</span>
+    <h2>レース・フォー・ザ・ギャラクシー<span class="orig">Race for the Galaxy</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/28143/race-for-the-galaxy" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">カードを資源にも建物にも使い分け、全員同時のアクション選択で銀河の惑星開発を競うカードゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜4人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜60分</span></li>
+    <li><span class="k">対象</span><span class="v">12歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2007年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/28143-race-for-the-galaxy-box.jpg" alt="Race for the Galaxy パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/28143-race-for-the-galaxy-play.jpg" alt="Race for the Galaxy プレイ風景" loading="lazy"><figcaption>All what you get. Cards are sorted to give a nice overview of the different types and resources. All developments have 2 copies except the 6 costs ones. The parts of cards that are covered contain no important information for the most part.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g7717" data-name="die burg ディ・ブルグ carcassonne: the castle" data-min="2" data-max="2" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">67</span>
+    <h2>ディ・ブルグ<span class="orig">Die Burg / Carcassonne: The Castle</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/7717/carcassonne-the-castle" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">城壁の内側にタイルを並べていく2人専用カルカソンヌ。外周がそのまま得点トラックになっている。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2人</span></li>
+    <li><span class="k">時間</span><span class="v">30〜45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2003年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/7717-carcassonne-the-castle-box.jpg" alt="Die Burg パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/7717-carcassonne-the-castle-play.jpg" alt="Die Burg プレイ風景" loading="lazy"><figcaption>Polish edition topview</figcaption></figure></div>
+</section>
+
+<section class="game" id="g11971" data-name="gokiburi poker ごきぶりポーカー cockroach poker" data-min="2" data-max="6" data-time="20" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">68</span>
+    <h2>ごきぶりポーカー<span class="orig">Gokiburi Poker / Cockroach Poker</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/11971/cockroach-poker" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">「これはゴキブリだ」と嘘をついてカードを押し付け合う、読み合いとブラフだけで成立するカードゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜6人</span></li>
+    <li><span class="k">時間</span><span class="v">約20分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2004年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/11971-cockroach-poker-box.jpg" alt="Gokiburi Poker パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/11971-cockroach-poker-play.jpg" alt="Gokiburi Poker プレイ風景" loading="lazy"><figcaption>プレイ風景</figcaption></figure></div>
+</section>
+
+<section class="game" id="g2734" data-name="hossa ホッサ hossa!" data-min="3" data-max="8" data-time="45" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">69</span>
+    <h2>ホッサ<span class="orig">Hossa / Hossa!</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/2734/hossa" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">お題に合う曲名を答え、実際に歌えればさらに得点。全員で口ずさんで盛り上がる音楽パーティーゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜8人</span></li>
+    <li><span class="k">時間</span><span class="v">約45分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2000年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/2734-hossa-box.jpg" alt="Hossa パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/2734-hossa-play.jpg" alt="Hossa プレイ風景" loading="lazy"><figcaption>Hossa! Some cards.</figcaption></figure></div>
+</section>
+
+<section class="game" id="g355473" data-name="3秒ルール  3 second try" data-min="2" data-max="7" data-time="15" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">70</span>
+    <h2>3秒ルール<span class="orig">3 Second Try</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/355473/3-second-try" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">お題を3秒以内に何回できるかを予想して挑戦する、体と頭を使うパーティーゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">2〜7人</span></li>
+    <li><span class="k">時間</span><span class="v">約15分</span></li>
+    <li><span class="k">対象</span><span class="v">8歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2021年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/355473-3-second-try-box.jpg" alt="3秒ルール パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/355473-3-second-try-play.jpg" alt="3秒ルール プレイ風景" loading="lazy"><figcaption>Box</figcaption></figure></div>
+</section>
+
+<section class="game" id="g296556" data-name="ヒットマンガ  hit manga" data-min="3" data-max="10" data-time="20" data-rec="0">
+  <header class="game-head">
+    <span class="chapter">71</span>
+    <h2>ヒットマンガ<span class="orig">Hit Manga</span></h2>
+    <a class="bgg" href="https://boardgamegeek.com/boardgame/296556/hit-manga" target="_blank" rel="noopener">BGG ↗</a>
+  </header>
+  <p class="lead">吹き出しが空白のコマに、その場でセリフを考えて読み上げる。どの絵札のことか当ててもらう「かるた」型パーティーゲーム。</p>
+  <ul class="meta">
+    <li><span class="k">人数</span><span class="v">3〜10人</span></li>
+    <li><span class="k">時間</span><span class="v">約20分</span></li>
+    <li><span class="k">対象</span><span class="v">6歳〜</span></li>
+    <li><span class="k">発売</span><span class="v">2013年</span></li>
+  </ul>
+  <div class="shots"><figure><img src="images/296556-hit-manga-box.jpg" alt="ヒットマンガ パッケージ" loading="lazy"><figcaption>パッケージ</figcaption></figure><figure><img src="images/296556-hit-manga-play.jpg" alt="ヒットマンガ プレイ風景" loading="lazy"><figcaption>As a Karuta-style game, it has two identical decks.</figcaption></figure></div>
+</section>
+
+  
+
+  <footer>
+    データと画像は BoardGameGeek より取得（各タイトルの権利は各社に帰属）。<br>
+    元リスト: <code>_memo/Games/Games.md</code>
+  </footer>
+</div>
+<script>
+  const q = document.getElementById('q'), pl = document.getElementById('pl'),
+        tm = document.getElementById('tm'), rec = document.getElementById('rec'),
+        hit = document.getElementById('hit'),
+        games = [...document.querySelectorAll('section.game')],
+        toc = document.querySelector('nav.toc');
+  function apply() {
+    const s = q.value.trim().toLowerCase(), p = pl.value, t = tm.value, r = rec.checked;
+    let shown = 0;
+    for (const g of games) {
+      let ok = !s || g.dataset.name.includes(s);
+      if (ok && r) ok = g.dataset.rec === '1';
+      if (ok && p) {
+        const mn = +g.dataset.min, mx = +g.dataset.max, want = +p;
+        ok = want >= 6 ? mx >= 6 : (mn <= want && mx >= want);
+      }
+      if (ok && t) {
+        const mx = +g.dataset.time;
+        ok = t === '999' ? mx > 120 : mx <= +t;
+      }
+      g.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    }
+    hit.textContent = shown + ' / ' + games.length + ' タイトル';
+    toc.style.display = (s || p || t || r) ? 'none' : '';
+  }
+  [q, pl, tm, rec].forEach(el => el.addEventListener('input', apply));
+  apply();
+</script>
+</body>
+</html>
